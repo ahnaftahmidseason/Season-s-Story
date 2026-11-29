@@ -1,0 +1,911 @@
+@import "tailwindcss";
+
+:root {
+  --font-noto-bengali: "Noto Sans Bengali", sans-serif;
+  --font-instrument-serif: "Instrument Serif", Georgia, serif;
+  --font-oswald: "Oswald", sans-serif;
+  --font-syne: "Syne", sans-serif;
+  --font-space-grotesk: "Space Grotesk", sans-serif;
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+  background-color: #0b0c0a;
+  color: #f2f0ea;
+  font-family: var(--font-space-grotesk), var(--font-noto-bengali), sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html,
+  body,
+  button,
+  a,
+  .atelier-root {
+    cursor: none !important;
+  }
+}
+
+.font-bn {
+  font-family: var(--font-noto-bengali), var(--font-space-grotesk), sans-serif;
+}
+
+.font-syne {
+  font-family: var(--font-syne), var(--font-noto-bengali), sans-serif;
+}
+
+.font-oswald {
+  font-family: var(--font-oswald), var(--font-syne), sans-serif;
+}
+
+.font-serif-editorial {
+  font-family: var(--font-instrument-serif), Georgia, serif;
+}
+
+/* Unified Fixed R3F 3D Chapters Stage (Ch01 #050505 -> Ch02 #04080e -> Ch03 #f4f0e8) */
+.atelier-stage-fixed {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+  opacity: 0;
+  background-color: #050505;
+  will-change: opacity;
+}
+
+/* Fixed Section 1 WebGL ParticleHero Stage */
+.hero-webgl-fixed {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.hero-webgl-fixed canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Subtle Continuous Vignette (fades down automatically in bright Ch03 museum) */
+.global-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  background: radial-gradient(
+    ellipse 82% 80% at 50% 50%,
+    rgba(5, 5, 5, 0) 48%,
+    rgba(4, 6, 8, 0.34) 84%,
+    rgba(2, 3, 5, 0.66) 100%
+  );
+  transition: opacity 0.6s ease;
+  will-change: opacity;
+}
+
+.vignette-breathe-pulse {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  opacity: 0;
+  background: radial-gradient(
+    ellipse 64% 62% at 50% 50%,
+    rgba(5, 5, 5, 0) 35%,
+    rgba(5, 5, 5, 0.58) 100%
+  );
+  will-change: opacity;
+}
+
+.global-grain {
+  position: fixed;
+  inset: -120px;
+  pointer-events: none;
+  z-index: 11;
+  opacity: 0.026;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+  animation: grainShift 0.65s steps(4) infinite;
+  will-change: transform;
+}
+
+@keyframes grainShift {
+  0% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(-24px, 18px, 0); }
+  50% { transform: translate3d(16px, -22px, 0); }
+  75% { transform: translate3d(-14px, -12px, 0); }
+  100% { transform: translate3d(20px, 14px, 0); }
+}
+
+/* Chapter 02 Frosted Liquid-Glass Story Card (fjordlund Mechanic) */
+.ch2-liquid-glass-card {
+  background: rgba(10, 16, 22, 0.62);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 20px;
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+/* =========================================================
+   PER-CHAPTER MORPHING CURSOR (DynamicCursor.tsx)
+   ========================================================= */
+.dyn-cursor-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.dyn-cursor-shell {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 61;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.dyn-cursor-ring {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  transition:
+    width 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s ease,
+    background-color 0.28s ease,
+    box-shadow 0.28s ease,
+    opacity 0.24s ease;
+}
+
+.dyn-cur-svg,
+.dyn-cur-label {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  opacity: 0;
+  transform: scale(0.55);
+  transition:
+    opacity 0.22s ease,
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Hero (drawn on canvas) */
+.dyn-cursor-shell[data-section="hero"] .dyn-cursor-ring {
+  width: 0;
+  height: 0;
+  opacity: 0;
+}
+
+/* CHAPTER 01: Warm Ivory-Amber Cinema Lens Reticle (#f2e5c6) */
+.dyn-cursor-shell[data-section="chapter-01"] .dyn-cursor-ring {
+  width: 34px;
+  height: 34px;
+  opacity: 1;
+  border: 1px solid rgba(242, 229, 198, 0.58);
+  background: transparent;
+}
+.dyn-cursor-shell[data-section="chapter-01"] .dyn-cur-ch01 {
+  opacity: 1;
+  transform: scale(1);
+  color: #f2e5c6;
+}
+.dyn-cursor-shell[data-section="chapter-01"][data-mode="view"] .dyn-cursor-ring {
+  width: 58px;
+  height: 58px;
+  border: 1px solid rgba(242, 229, 198, 0.85);
+  background: rgba(5, 5, 5, 0.25);
+}
+.dyn-cursor-shell[data-section="chapter-01"][data-mode="view"] .dyn-cur-ch01 {
+  opacity: 0;
+  transform: scale(0.4);
+}
+.dyn-cursor-shell[data-section="chapter-01"][data-mode="view"] .dyn-cur-label-view {
+  opacity: 1;
+  transform: scale(1);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  color: #f2e5c6;
+}
+
+/* CHAPTER 02: Crisp Electric-Cyan Signal Cursor (#7be3ff) -> Frosted Pill "ENTER" on hover */
+.dyn-cursor-shell[data-section="chapter-02"] .dyn-cursor-ring {
+  width: 36px;
+  height: 36px;
+  opacity: 1;
+  border: 1px solid rgba(123, 227, 255, 0.68);
+  background: rgba(123, 227, 255, 0.05);
+  box-shadow: 0 0 16px rgba(123, 227, 255, 0.16);
+}
+.dyn-cursor-shell[data-section="chapter-02"] .dyn-cur-ch02 {
+  opacity: 1;
+  transform: scale(1);
+  color: #7be3ff;
+  animation: wifiPulse 2.2s ease-in-out infinite;
+}
+.dyn-cursor-shell[data-section="chapter-02"][data-mode="enter"] .dyn-cursor-ring {
+  width: 90px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: rgba(10, 18, 26, 0.62);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.42),
+    0 0 20px rgba(123, 227, 255, 0.22);
+}
+.dyn-cursor-shell[data-section="chapter-02"][data-mode="enter"] .dyn-cur-ch02 {
+  opacity: 0;
+  transform: scale(0.4);
+}
+.dyn-cursor-shell[data-section="chapter-02"][data-mode="enter"] .dyn-cur-label-enter {
+  opacity: 1;
+  transform: scale(1);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  color: #eef8fd;
+}
+
+/* CHAPTER 03: Deep Architectural Navy (#232946) Ring + Dot -> "LOOK CLOSER" / "OPEN" pill */
+.dyn-cursor-shell[data-section="chapter-03"] .dyn-cursor-ring {
+  width: 32px;
+  height: 32px;
+  opacity: 1;
+  border: 1.2px solid rgba(35, 41, 70, 0.78);
+  background: rgba(35, 41, 70, 0.03);
+}
+.dyn-cursor-shell[data-section="chapter-03"] .dyn-cur-ch03 {
+  opacity: 1;
+  transform: scale(1);
+  color: #232946;
+}
+
+.dyn-cursor-shell[data-section="chapter-03"][data-mode="look-closer"] .dyn-cursor-ring {
+  width: 118px;
+  height: 34px;
+  border: 1px solid #232946;
+  background: rgba(35, 41, 70, 0.94);
+  box-shadow: 0 10px 26px rgba(35, 41, 70, 0.22);
+}
+.dyn-cursor-shell[data-section="chapter-03"][data-mode="enter"] .dyn-cursor-ring,
+.dyn-cursor-shell[data-section="chapter-03"][data-mode="open"] .dyn-cursor-ring {
+  width: 82px;
+  height: 34px;
+  border: 1px solid #232946;
+  background: rgba(35, 41, 70, 0.94);
+  box-shadow: 0 10px 26px rgba(35, 41, 70, 0.22);
+}
+.dyn-cursor-shell[data-section="chapter-03"][data-mode="look-closer"] .dyn-cur-ch03,
+.dyn-cursor-shell[data-section="chapter-03"][data-mode="enter"] .dyn-cur-ch03,
+.dyn-cursor-shell[data-section="chapter-03"][data-mode="open"] .dyn-cur-ch03 {
+  opacity: 0;
+  transform: scale(0.4);
+}
+.dyn-cursor-shell[data-section="chapter-03"][data-mode="look-closer"] .dyn-cur-label-look {
+  opacity: 1;
+  transform: scale(1);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: #fbf9f3;
+}
+.dyn-cursor-shell[data-section="chapter-03"][data-mode="enter"] .dyn-cur-label-enter {
+  opacity: 1;
+  transform: scale(1);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  color: #fbf9f3;
+}
+.dyn-cursor-shell[data-section="chapter-03"][data-mode="open"] .dyn-cur-label-open {
+  opacity: 1;
+  transform: scale(1);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  color: #fbf9f3;
+}
+
+/* CHAPTER 04: Ivory Reticle with Crimson Accent Ticks (#e63946) -> Bold Solid Crimson "OPEN" Circle */
+.dyn-cursor-shell[data-section="chapter-04"] .dyn-cursor-ring {
+  width: 34px;
+  height: 34px;
+  opacity: 1;
+  border: 1px solid rgba(244, 239, 232, 0.55);
+  background: rgba(14, 11, 12, 0.22);
+}
+.dyn-cursor-shell[data-section="chapter-04"] .dyn-cur-ch04 {
+  opacity: 1;
+  transform: scale(1);
+}
+.dyn-cursor-shell[data-section="chapter-04"][data-mode="open"] .dyn-cursor-ring {
+  width: 74px;
+  height: 74px;
+  border: 1px solid #e63946;
+  background: #e63946;
+  box-shadow: 0 14px 36px rgba(230, 57, 70, 0.42);
+}
+.dyn-cursor-shell[data-section="chapter-04"][data-mode="open"] .dyn-cur-ch04 {
+  opacity: 0;
+  transform: scale(0.35);
+}
+.dyn-cursor-shell[data-section="chapter-04"][data-mode="open"] .dyn-cur-label-open {
+  opacity: 1;
+  transform: scale(1);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: #ffffff;
+}
+
+/* CHAPTER 05: Razor-thin #111214 ink-droplet outline drawn live on canvas */
+.dyn-cursor-shell[data-section="chapter-05"] .dyn-cursor-ring {
+  width: 0;
+  height: 0;
+  opacity: 0;
+}
+
+/* CHAPTER 05 PHASE 2 EXHIBITION: Crisp Ivory (#f2f0ea) -> Minimal "VIEW" Pill on Artwork Hover */
+.dyn-cursor-shell[data-section="chapter-05-exhibition"] .dyn-cursor-ring {
+  width: 30px;
+  height: 30px;
+  opacity: 1;
+  border: 1px solid rgba(242, 240, 234, 0.62);
+  background: rgba(10, 11, 13, 0.18);
+}
+.dyn-cursor-shell[data-section="chapter-05-exhibition"] .dyn-cur-ch05ex {
+  opacity: 1;
+  transform: scale(1);
+}
+.dyn-cursor-shell[data-section="chapter-05-exhibition"][data-mode="view"] .dyn-cursor-ring {
+  width: 78px;
+  height: 32px;
+  border: 1px solid rgba(242, 240, 234, 0.9);
+  background: rgba(10, 11, 13, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.dyn-cursor-shell[data-section="chapter-05-exhibition"][data-mode="view"] .dyn-cur-ch05ex {
+  opacity: 0;
+  transform: scale(0.4);
+}
+.dyn-cursor-shell[data-section="chapter-05-exhibition"][data-mode="view"] .dyn-cur-label-view {
+  opacity: 1;
+  transform: scale(1);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  color: #f2f0ea;
+}
+
+/* CHAPTER 06: Emerald-Teal Rotating Diamond Compass Reticle (#2ee6a6) -> "INSPECT" Pill */
+.dyn-cursor-shell[data-section="chapter-06"] .dyn-cursor-ring {
+  width: 34px;
+  height: 34px;
+  opacity: 1;
+  border: 1px solid transparent;
+  background: transparent;
+}
+.dyn-cursor-shell[data-section="chapter-06"] .dyn-cur-ch06 {
+  opacity: 1;
+  transform: scale(1);
+  filter: drop-shadow(0 0 8px rgba(46, 230, 166, 0.35));
+}
+.dyn-cur-ch06-spin {
+  transform-origin: 15px 15px;
+  animation: compassSpin 14s linear infinite;
+}
+.dyn-cursor-shell[data-section="chapter-06"][data-mode="inspect"] .dyn-cursor-ring {
+  width: 96px;
+  height: 34px;
+  border: 1px solid rgba(46, 230, 166, 0.85);
+  background: rgba(5, 11, 10, 0.84);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px rgba(46, 230, 166, 0.22);
+}
+.dyn-cursor-shell[data-section="chapter-06"][data-mode="inspect"] .dyn-cur-ch06 {
+  opacity: 0;
+  transform: scale(0.4);
+}
+.dyn-cursor-shell[data-section="chapter-06"][data-mode="inspect"] .dyn-cur-label-inspect {
+  opacity: 1;
+  transform: scale(1);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: #2ee6a6;
+}
+
+@keyframes compassSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes emeraldSeamPulse {
+  0%, 100% {
+    opacity: 0.55;
+    box-shadow: 0 0 14px rgba(46, 230, 166, 0.45);
+  }
+  50% {
+    opacity: 1;
+    box-shadow: 0 0 28px rgba(46, 230, 166, 0.85);
+  }
+}
+
+/* CHAPTER 07: Electric-Cyan 4-Point Neural Spark inside Orbital Ring -> "EXPAND" / "ORBIT" */
+.dyn-cursor-shell[data-section="chapter-07"] .dyn-cursor-ring {
+  width: 34px;
+  height: 34px;
+  opacity: 1;
+  border: 1px solid rgba(56, 232, 255, 0.65);
+  background: rgba(3, 8, 14, 0.28);
+  box-shadow: 0 0 16px rgba(56, 232, 255, 0.16);
+}
+.dyn-cursor-shell[data-section="chapter-07"] .dyn-cur-ch07 {
+  opacity: 1;
+  transform: scale(1);
+  filter: drop-shadow(0 0 6px rgba(56, 232, 255, 0.7));
+}
+.dyn-cursor-shell[data-section="chapter-07"][data-mode="expand"] .dyn-cursor-ring {
+  width: 92px;
+  height: 34px;
+  border: 1px solid rgba(56, 232, 255, 0.9);
+  background: rgba(3, 8, 14, 0.84);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px rgba(56, 232, 255, 0.24);
+}
+.dyn-cursor-shell[data-section="chapter-07"][data-mode="orbit"] .dyn-cursor-ring {
+  width: 82px;
+  height: 34px;
+  border: 1px solid rgba(244, 213, 141, 0.85);
+  background: rgba(3, 8, 14, 0.84);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px rgba(244, 213, 141, 0.2);
+}
+.dyn-cursor-shell[data-section="chapter-07"][data-mode="expand"] .dyn-cur-ch07,
+.dyn-cursor-shell[data-section="chapter-07"][data-mode="orbit"] .dyn-cur-ch07 {
+  opacity: 0;
+  transform: scale(0.35);
+}
+.dyn-cursor-shell[data-section="chapter-07"][data-mode="expand"] .dyn-cur-label-expand {
+  opacity: 1;
+  transform: scale(1);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: #38e8ff;
+}
+.dyn-cursor-shell[data-section="chapter-07"][data-mode="orbit"] .dyn-cur-label-orbit {
+  opacity: 1;
+  transform: scale(1);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: #f4d58d;
+}
+
+/* CHAPTER 08: Rotating Golden Compass Needle (drawn on canvas) -> "UNSEAL" Pill on Center Artwork */
+.dyn-cursor-shell[data-section="chapter-08"] .dyn-cursor-ring {
+  width: 0;
+  height: 0;
+  opacity: 0;
+}
+.dyn-cursor-shell[data-section="chapter-08"][data-mode="unseal"] .dyn-cursor-ring {
+  width: 92px;
+  height: 34px;
+  opacity: 1;
+  border: 1px solid rgba(232, 190, 107, 0.88);
+  background: rgba(8, 6, 4, 0.84);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px rgba(255, 157, 66, 0.24);
+}
+.dyn-cursor-shell[data-section="chapter-08"][data-mode="unseal"] .dyn-cur-label-unseal {
+  opacity: 1;
+  transform: scale(1);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: #e8be6b;
+}
+
+/* CHAPTER 09: 16:9 Cinema Viewfinder Bracket ([ ]) -> "PLAY FRAME" */
+.dyn-cursor-shell[data-section="chapter-09"] .dyn-cursor-ring {
+  width: 40px;
+  height: 26px;
+  opacity: 1;
+  border-radius: 2px;
+  border: 1px solid transparent;
+  background: transparent;
+}
+.dyn-cursor-shell[data-section="chapter-09"] .dyn-cur-ch09 {
+  opacity: 1;
+  transform: scale(1);
+}
+.dyn-cursor-shell[data-section="chapter-09"][data-mode="play-frame"] .dyn-cursor-ring {
+  width: 112px;
+  height: 32px;
+  border-radius: 2px;
+  border: 1px solid rgba(230, 185, 92, 0.85);
+  background: rgba(10, 9, 8, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+}
+.dyn-cursor-shell[data-section="chapter-09"][data-mode="play-frame"] .dyn-cur-ch09 {
+  opacity: 0;
+  transform: scale(0.5);
+}
+.dyn-cursor-shell[data-section="chapter-09"][data-mode="play-frame"] .dyn-cur-label-play {
+  opacity: 1;
+  transform: scale(1);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: #f3efe6;
+}
+
+/* CHAPTER 10: Anodized Silver-Gold Minimal Ring (#e4e8f0) with ‹ › -> "EXPAND" */
+.dyn-cursor-shell[data-section="chapter-10"] .dyn-cursor-ring {
+  width: 42px;
+  height: 42px;
+  opacity: 1;
+  border-radius: 9999px;
+  border: 1px solid rgba(228, 232, 240, 0.56);
+  background: rgba(6, 7, 9, 0.26);
+  box-shadow: 0 0 18px rgba(244, 201, 93, 0.1);
+}
+.dyn-cursor-shell[data-section="chapter-10"] .dyn-cur-ch10 {
+  opacity: 1;
+  transform: scale(1);
+}
+.dyn-cursor-shell[data-section="chapter-10"][data-mode="expand"] .dyn-cursor-ring {
+  width: 96px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 1px solid rgba(244, 201, 93, 0.85);
+  background: rgba(6, 7, 9, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px rgba(244, 201, 93, 0.2);
+}
+.dyn-cursor-shell[data-section="chapter-10"][data-mode="expand"] .dyn-cur-ch10 {
+  opacity: 0;
+  transform: scale(0.45);
+}
+.dyn-cursor-shell[data-section="chapter-10"][data-mode="expand"] .dyn-cur-label-expand {
+  opacity: 1;
+  transform: scale(1);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: #f4c95d;
+}
+
+/* CHAPTER 11: Crimson Fractured Crosshair (#ff3b47) -> "INSPECT" */
+.font-jetbrains {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.dyn-cursor-shell[data-section="chapter-11"] .dyn-cursor-ring {
+  width: 34px;
+  height: 34px;
+  opacity: 1;
+  border-radius: 2px;
+  border: 1px solid transparent;
+  background: transparent;
+}
+.dyn-cursor-shell[data-section="chapter-11"] .dyn-cur-ch11 {
+  opacity: 1;
+  transform: scale(1);
+}
+.dyn-cursor-shell[data-section="chapter-11"][data-mode="inspect"] .dyn-cursor-ring {
+  width: 96px;
+  height: 32px;
+  border-radius: 2px;
+  border: 1px solid rgba(255, 59, 71, 0.85);
+  background: rgba(9, 3, 4, 0.9);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 10px 28px rgba(255, 59, 71, 0.2);
+}
+.dyn-cursor-shell[data-section="chapter-11"][data-mode="inspect"] .dyn-cur-ch11 {
+  opacity: 0;
+  transform: scale(0.45);
+}
+.dyn-cursor-shell[data-section="chapter-11"][data-mode="inspect"] .dyn-cur-label-inspect {
+  opacity: 1;
+  transform: scale(1);
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: #ff4d5a;
+}
+
+/* CHAPTER 12 & OUTRO: Bioluminescent Teal-Gold Water Droplet Ring (#5eead4) -> "INSPECT" */
+.dyn-cursor-shell[data-section="chapter-12"] .dyn-cursor-ring {
+  width: 34px;
+  height: 34px;
+  opacity: 1;
+  border-radius: 9999px;
+  border: 1px solid rgba(94, 234, 212, 0.72);
+  background: rgba(5, 17, 20, 0.22);
+  box-shadow: 0 0 18px rgba(94, 234, 212, 0.18);
+}
+.dyn-cursor-shell[data-section="chapter-12"] .dyn-cur-ch12 {
+  opacity: 1;
+  transform: scale(1);
+}
+.dyn-cursor-shell[data-section="chapter-12"][data-mode="inspect"] .dyn-cursor-ring {
+  width: 96px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 1px solid rgba(94, 234, 212, 0.85);
+  background: rgba(5, 17, 20, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px rgba(94, 234, 212, 0.2);
+}
+.dyn-cursor-shell[data-section="chapter-12"][data-mode="inspect"] .dyn-cur-ch12 {
+  opacity: 0;
+  transform: scale(0.45);
+}
+.dyn-cursor-shell[data-section="chapter-12"][data-mode="inspect"] .dyn-cur-label-inspect {
+  opacity: 1;
+  transform: scale(1);
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: #5eead4;
+}
+
+/* FINALE SHORT-FILM THEATER: Hover Play Pill -> "PLAY", Active Playback -> Unobtrusive Micro Dot */
+.dyn-cursor-shell[data-mode="play"] .dyn-cursor-ring {
+  width: 82px;
+  height: 36px;
+  opacity: 1;
+  border-radius: 9999px;
+  border: 1px solid rgba(244, 213, 141, 0.9);
+  background: rgba(4, 5, 6, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px rgba(244, 213, 141, 0.25);
+}
+.dyn-cursor-shell[data-mode="play"] .dyn-cur-svg {
+  opacity: 0;
+  transform: scale(0.4);
+}
+.dyn-cursor-shell[data-mode="play"] .dyn-cur-label-play-film {
+  opacity: 1;
+  transform: scale(1);
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  color: #fff9ee;
+}
+
+.dyn-cursor-shell[data-mode="cinema-quiet"] .dyn-cursor-ring {
+  width: 8px;
+  height: 8px;
+  opacity: 0.28;
+  border-radius: 9999px;
+  border: none;
+  background: rgba(255, 249, 238, 0.72);
+  box-shadow: none;
+}
+.dyn-cursor-shell[data-mode="cinema-quiet"] .dyn-cur-svg,
+.dyn-cursor-shell[data-mode="cinema-quiet"] .dyn-cur-label {
+  opacity: 0;
+  transform: scale(0.3);
+}
+
+/* COMPLETE ARCHIVE GALLERY: 360° Spatial Canvas -> "DRAG" on canvas, "OPEN" on artwork/video */
+.dyn-cursor-shell[data-section="archive"] .dyn-cursor-ring {
+  width: 36px;
+  height: 36px;
+  opacity: 1;
+  border-radius: 9999px;
+  border: 1px solid rgba(243, 241, 235, 0.58);
+  background: rgba(5, 6, 7, 0.28);
+}
+.dyn-cursor-shell[data-section="archive"] .dyn-cur-archive {
+  opacity: 1;
+  transform: scale(1);
+}
+.dyn-cursor-shell[data-section="archive"][data-mode="drag"] .dyn-cursor-ring {
+  width: 68px;
+  height: 68px;
+  border-radius: 9999px;
+  border: 1px solid rgba(243, 241, 235, 0.42);
+  background: rgba(5, 6, 7, 0.42);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.dyn-cursor-shell[data-section="archive"][data-mode="drag"] .dyn-cur-archive {
+  opacity: 0;
+  transform: scale(0.45);
+}
+.dyn-cursor-shell[data-section="archive"][data-mode="drag"] .dyn-cur-label-drag {
+  opacity: 1;
+  transform: scale(1);
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: rgba(243, 241, 235, 0.88);
+}
+.dyn-cursor-shell[data-section="archive"][data-mode="open"] .dyn-cursor-ring {
+  width: 82px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 1px solid rgba(244, 213, 141, 0.9);
+  background: rgba(5, 6, 7, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px rgba(244, 213, 141, 0.2);
+}
+.dyn-cursor-shell[data-section="archive"][data-mode="open"] .dyn-cur-archive {
+  opacity: 0;
+  transform: scale(0.45);
+}
+.dyn-cursor-shell[data-section="archive"][data-mode="open"] .dyn-cur-label-open {
+  opacity: 1;
+  transform: scale(1);
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: #f4d58d;
+}
+
+/* Spatial Museum Spotlight Hover (Pure CSS 60 FPS — softly dims surrounding tiles) */
+@media (hover: hover) {
+  .spatial-canvas-stage:has(.spatial-tile:hover) .spatial-tile:not(:hover) {
+    filter: brightness(0.42);
+  }
+}
+
+/* FINAL CLOSING SANCTUARY: Warm Ivory-Gold Minimal Ring + Magnetic Snap on ↑ REPLAY (104px) */
+.dyn-cursor-shell[data-section="sanctuary"] .dyn-cursor-ring {
+  width: 34px;
+  height: 34px;
+  opacity: 1;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 244, 214, 0.72);
+  background: rgba(14, 12, 10, 0.16);
+  box-shadow: 0 0 18px rgba(255, 224, 130, 0.18);
+}
+.dyn-cursor-shell[data-section="sanctuary"] .dyn-cur-sanctuary {
+  opacity: 1;
+  transform: scale(1);
+}
+.dyn-cursor-shell[data-section="sanctuary"][data-mode="replay-snap"] .dyn-cursor-ring {
+  width: 104px;
+  height: 104px;
+  opacity: 1;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 244, 214, 0.88);
+  background: rgba(255, 224, 130, 0.07);
+  box-shadow: 0 0 32px rgba(255, 224, 130, 0.24);
+}
+.dyn-cursor-shell[data-section="sanctuary"][data-mode="replay-snap"] .dyn-cur-sanctuary {
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+/* UNIVERSAL INTERACTIVE CURSOR MORPHS (Works across EVERY chapter & transition!) */
+.dyn-cursor-shell[data-mode="next"] .dyn-cursor-ring,
+.dyn-cursor-shell[data-mode="prev"] .dyn-cursor-ring {
+  width: 88px;
+  height: 34px;
+  opacity: 1;
+  border-radius: 9999px;
+  border: 1px solid rgba(244, 213, 141, 0.85);
+  background: rgba(8, 9, 12, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.dyn-cursor-shell[data-mode="next"] .dyn-cur-svg,
+.dyn-cursor-shell[data-mode="prev"] .dyn-cur-svg {
+  opacity: 0;
+  transform: scale(0.4);
+}
+.dyn-cursor-shell[data-mode="next"] .dyn-cur-label-next,
+.dyn-cursor-shell[data-mode="prev"] .dyn-cur-label-prev {
+  opacity: 1;
+  transform: scale(1);
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: #fff8e7;
+}
+
+.dyn-cursor-shell[data-mode="action"] .dyn-cursor-ring {
+  width: 48px;
+  height: 48px;
+  opacity: 1;
+  border-radius: 9999px;
+  border: 1px solid rgba(244, 213, 141, 0.72);
+  background: rgba(244, 213, 141, 0.08);
+  box-shadow: 0 0 22px rgba(244, 213, 141, 0.16);
+}
+.dyn-cursor-shell[data-section="chapter-03"][data-mode="action"] .dyn-cursor-ring {
+  border-color: rgba(35, 41, 70, 0.78);
+  background: rgba(35, 41, 70, 0.08);
+  box-shadow: none;
+}
+
+/* Universal pill fallbacks during cross-chapter transitions */
+.dyn-cursor-shell[data-mode="view"] .dyn-cursor-ring,
+.dyn-cursor-shell[data-mode="inspect"] .dyn-cursor-ring,
+.dyn-cursor-shell[data-mode="open"] .dyn-cursor-ring,
+.dyn-cursor-shell[data-mode="expand"] .dyn-cursor-ring {
+  opacity: 1;
+}
+
+@keyframes wifiPulse {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .dyn-cursor-canvas,
+  .dyn-cursor-shell {
+    display: none;
+  }
+}
