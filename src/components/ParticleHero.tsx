@@ -35,6 +35,9 @@ import Ch11ToCh12Dawn from "@/components/Ch11ToCh12Dawn";
 import Chapter12Finale from "@/components/Chapter12Finale";
 import CompleteArchiveGallery from "@/components/CompleteArchiveGallery";
 import FinalSanctuary from "@/components/FinalSanctuary";
+import SoundController, {
+  type SoundControllerHandle,
+} from "@/components/SoundController";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -250,6 +253,7 @@ export default function ParticleHero() {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const heroWebglRef = useRef<HTMLDivElement | null>(null);
   const heroZoneRef = useRef<HTMLElement | null>(null);
+  const soundControllerRef = useRef<SoundControllerHandle | null>(null);
   const ch1RunwayRef = useRef<HTMLDivElement | null>(null);
   const ch2RunwayRef = useRef<HTMLDivElement | null>(null);
   const ch3RunwayRef = useRef<HTMLDivElement | null>(null);
@@ -584,6 +588,18 @@ export default function ParticleHero() {
 
   const handleCursorHoverChange = useCallback((mode: CursorHoverMode) => {
     cursorHoverRef.current = mode;
+  }, []);
+
+  const handleFinaleFilmStart = useCallback(() => {
+    soundControllerRef.current?.primeForContinuation();
+  }, []);
+
+  const handleFinaleFilmEnd = useCallback(() => {
+    soundControllerRef.current?.markFilmEnded();
+  }, []);
+
+  const handleArchiveVideoLightbox = useCallback((playing: boolean) => {
+    soundControllerRef.current?.setLightboxVideoPlaying(playing);
   }, []);
 
   useEffect(() => {
@@ -1861,6 +1877,9 @@ export default function ParticleHero() {
         hoverModeRef={cursorHoverRef}
       />
 
+      {/* Post-Film 27.0s Seamless Music Continuation (Archive + Final Sanctuary) */}
+      <SoundController ref={soundControllerRef} />
+
       {/* Seamless Scroll Runway (Hero -> Ch01 -> Ch02 -> Ch03 -> Ch04 -> Ch05 Phase 1 -> Ch05 Phase 2) */}
       <main className="relative z-18 w-full pointer-events-none">
         <section
@@ -1912,10 +1931,13 @@ export default function ParticleHero() {
           onSectionActiveChange={handleCh12ActiveChange}
           onLightboxStateChange={handleCh5FloodChange}
           onReplayToTop={handleReplayToTop}
+          onFilmStart={handleFinaleFilmStart}
+          onFilmEnd={handleFinaleFilmEnd}
         />
         <CompleteArchiveGallery
           onSectionActiveChange={handleArchiveActiveChange}
           onLightboxStateChange={handleCh5FloodChange}
+          onVideoLightboxChange={handleArchiveVideoLightbox}
         />
         <FinalSanctuary
           onSectionActiveChange={handleSanctuaryActiveChange}

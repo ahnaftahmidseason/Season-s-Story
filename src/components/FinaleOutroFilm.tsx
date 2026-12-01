@@ -10,6 +10,8 @@ gsap.registerPlugin(ScrollTrigger);
 interface FinaleOutroFilmProps {
   onReplayToTop?: () => void;
   onTheaterModeChange?: (active: boolean) => void;
+  onWatchWithSoundStart?: () => void;
+  onFilmEnded?: () => void;
 }
 
 const SKY_TITLE_TRIGGER_SEC = 22.0;
@@ -29,6 +31,8 @@ const SKY_TITLE_TRIGGER_SEC = 22.0;
 export default function FinaleOutroFilm({
   onReplayToTop,
   onTheaterModeChange,
+  onWatchWithSoundStart,
+  onFilmEnded,
 }: FinaleOutroFilmProps) {
   const sectionRef = useRef<HTMLDivElement | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
@@ -52,6 +56,10 @@ export default function FinaleOutroFilm({
   const inViewRef = useRef(false);
   const theaterCbRef = useRef(onTheaterModeChange);
   theaterCbRef.current = onTheaterModeChange;
+  const watchStartCbRef = useRef(onWatchWithSoundStart);
+  watchStartCbRef.current = onWatchWithSoundStart;
+  const filmEndedCbRef = useRef(onFilmEnded);
+  filmEndedCbRef.current = onFilmEnded;
 
   const clearHideTimer = useCallback(() => {
     if (hideTimerRef.current !== null) {
@@ -252,6 +260,9 @@ export default function FinaleOutroFilm({
     const vid = videoRef.current;
     if (!vid) return;
 
+    // Unlock & pre-seek the 27.0s continuation audio right inside this user gesture
+    watchStartCbRef.current?.();
+
     skyShownRef.current = false;
     setShowSkyTitle(false);
     setIsEnded(false);
@@ -341,6 +352,7 @@ export default function FinaleOutroFilm({
     clearHideTimer();
     setIsEnded(true);
     setControlsVisible(true);
+    filmEndedCbRef.current?.();
     if (progressBarRef.current) {
       progressBarRef.current.style.transform = "scaleX(1)";
     }
