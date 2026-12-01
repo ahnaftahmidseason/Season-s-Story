@@ -15,6 +15,8 @@ interface Chapter12FinaleProps {
   onSectionActiveChange?: (active: boolean) => void;
   onLightboxStateChange?: (open: boolean) => void;
   onReplayToTop?: () => void;
+  onFilmStart?: () => void;
+  onFilmEnd?: () => void;
 }
 
 /**
@@ -25,6 +27,8 @@ export default function Chapter12Finale({
   onSectionActiveChange,
   onLightboxStateChange,
   onReplayToTop,
+  onFilmStart,
+  onFilmEnd,
 }: Chapter12FinaleProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const beat1ArtRef = useRef<HTMLDivElement | null>(null);
@@ -361,6 +365,8 @@ export default function Chapter12Finale({
       <FinaleOutroFilm
         onReplayToTop={onReplayToTop}
         onTheaterModeChange={onLightboxStateChange}
+        onWatchWithSoundStart={onFilmStart}
+        onFilmEnded={onFilmEnd}
       />
 
       {/* =========================================================

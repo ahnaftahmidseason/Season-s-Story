@@ -10,6 +10,7 @@ gsap.registerPlugin(ScrollTrigger);
 interface CompleteArchiveGalleryProps {
   onSectionActiveChange?: (active: boolean) => void;
   onLightboxStateChange?: (open: boolean) => void;
+  onVideoLightboxChange?: (playing: boolean) => void;
 }
 
 type EraKey = "overview" | "2020" | "2022" | "2024" | "2025" | "2026";
@@ -193,6 +194,7 @@ const ALL_SPATIAL_ITEMS: SpatialArchiveItem[] = [
 export default function CompleteArchiveGallery({
   onSectionActiveChange,
   onLightboxStateChange,
+  onVideoLightboxChange,
 }: CompleteArchiveGalleryProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const viewportRef = useRef<HTMLDivElement | null>(null);
@@ -213,6 +215,8 @@ export default function CompleteArchiveGallery({
   sectionActiveCbRef.current = onSectionActiveChange;
   const lightboxCbRef = useRef(onLightboxStateChange);
   lightboxCbRef.current = onLightboxStateChange;
+  const videoLightboxCbRef = useRef(onVideoLightboxChange);
+  videoLightboxCbRef.current = onVideoLightboxChange;
 
   // Camera state stored in refs for locked 60 FPS rAF physics (zero React re-renders per frame)
   const camRef = useRef({
@@ -285,17 +289,23 @@ export default function CompleteArchiveGallery({
     if (camRef.current.dragDistance > 8) return;
     setLightboxIndex(idx);
     lightboxCbRef.current?.(true);
+    const item = ALL_SPATIAL_ITEMS[idx];
+    videoLightboxCbRef.current?.(item?.kind === "video");
   }, []);
 
   const closeLightbox = useCallback(() => {
     setLightboxIndex(null);
     lightboxCbRef.current?.(false);
+    videoLightboxCbRef.current?.(false);
   }, []);
 
   const stepLightbox = useCallback((delta: -1 | 1) => {
     setLightboxIndex((prev) => {
       if (prev === null) return prev;
-      return (prev + delta + ALL_SPATIAL_ITEMS.length) % ALL_SPATIAL_ITEMS.length;
+      const nextIdx =
+        (prev + delta + ALL_SPATIAL_ITEMS.length) % ALL_SPATIAL_ITEMS.length;
+      videoLightboxCbRef.current?.(ALL_SPATIAL_ITEMS[nextIdx]?.kind === "video");
+      return nextIdx;
     });
   }, []);
 
